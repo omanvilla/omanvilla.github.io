@@ -1,0 +1,46 @@
+/* 14 Nov 2026: «📞 سجّل اتصال», «أكّد الموعد», «معاينات أمس بدون متابعة من العقل» (crm-calls-meetings.js) */
+#crmCallBtn small{font-weight:700;opacity:.85;margin-inline-start:4px}
+.ccm-dlg{border:1px solid var(--cream-deeper,#e7dccb);border-radius:14px;padding:0;max-width:440px;width:calc(100% - 24px)}
+.ccm-dlg::backdrop{background:rgba(30,20,10,.35)}
+.ccm-form{padding:16px;display:flex;flex-direction:column;gap:8px}
+.ccm-form h3{margin:0 0 4px;font-size:16px}.ccm-form h3 small{font-weight:500;color:var(--umber,#7a6650)}
+.ccm-q{font-size:12.5px;font-weight:700;color:var(--espresso,#3b2a1a);margin-top:4px}
+.ccm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ccm-chip input{position:absolute;opacity:0;pointer-events:none}
+.ccm-chip span{display:inline-block;padding:7px 12px;border:1px solid var(--cream-deeper,#e7dccb);border-radius:999px;font-size:13px;cursor:pointer;background:#fff}
+.ccm-chip input:checked+span{background:var(--espresso,#3b2a1a);color:#fff;border-color:var(--espresso,#3b2a1a)}
+.ccm-chip input:focus-visible+span{outline:2px solid var(--gold,#c49a4a);outline-offset:2px}
+.ccm-actions{display:flex;gap:8px;margin-top:6px}
+.ccm-err{color:var(--ruby,#b42318);font-size:12.5px;min-height:1em}
+.ccm-meet{margin-top:14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--cream-deeper,#e7dccb);padding-top:12px}
+.ccm-meet label{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.ccm-row{display:flex;gap:8px}.ccm-row label{flex:1}
+.ccm-note{color:var(--umber,#7a6650);font-size:11.5px}
+.ccm-unasked .ccm-head{all:unset;cursor:pointer;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center}
+.ccm-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ccm-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--cream-deeper,#e7dccb);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
+.ccm-item small{display:block;color:var(--umber,#7a6650);font-size:12px}.ccm-why{color:#9a3412!important}
+.ccm-home{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:0 0 12px}
+#crmCallHomeBtn small{font-weight:700;opacity:.85;margin-inline-start:4px}
+.ccm-people{margin:0;font-size:12.5px;color:var(--espresso,#3b2a1a)}
+/* 17 Nov 2026 (SQL110): counts on the home, the call log with each day and its reason */
+.ccm-home-row{display:flex;flex-wrap:wrap;gap:8px}.ccm-home-row>button{width:auto!important}
+.ccm-log{max-width:560px}
+.ccm-log .ccm-form{max-height:86vh;overflow:auto}
+.ccm-days{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ccm-day{border:1px solid var(--cream-deeper,#e7dccb);border-radius:10px;padding:8px 10px;display:grid;gap:4px}
+.ccm-day-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.ccm-day.ok{border-inline-start:4px solid #15803D}.ccm-day.short{border-inline-start:4px solid #B91C1C}
+.ccm-day.off{border-inline-start:4px solid #9CA3AF;opacity:.85}.ccm-day.now{border-inline-start:4px solid #B45309}
+.ccm-day details summary{cursor:pointer;font-size:12px;color:var(--umber,#7a6650)}
+.ccm-calls{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+.ccm-why-box{display:grid;gap:6px}.ccm-why-box>button{justify-self:start;width:auto!important}
+.ccm-log .cfu-tabs{margin-bottom:4px}
+.ccm-month{align-items:flex-end;margin:4px 0}.ccm-month>button{width:auto!important;flex:0 0 auto}
+/* 17 Nov 2026: «اتصل بعدهم» list (crm_call_next) and the quick property sheet (crm-quick-property.js) */
+.ccm-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #eee5d3;min-width:0}
+.ccm-next:first-child{border-top:0}
+.ccm-next>div:first-child{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.ccm-next small{color:#6f6552}
+.ccm-next-act{display:flex;gap:6px}
+.cqp-full{display:block;margin:10px auto 0}

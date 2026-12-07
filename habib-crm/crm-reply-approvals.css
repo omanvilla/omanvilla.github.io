@@ -1,0 +1,93 @@
+/* Owner approval of WhatsApp reply drafts (crm-reply-approvals.js) */
+.rp-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.rp-tab{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid #cfdcd6;background:#fff;font-size:13.5px}
+.rp-tab b{display:inline-block;min-width:18px;text-align:center;margin-inline-start:4px;background:#e7f2ec;border-radius:999px;padding:0 6px;font-size:12px}
+.rp-tab.on{background:#27624a;border-color:#27624a;color:#fff}
+.rp-tab.on b{background:rgba(255,255,255,.25)}
+.rp-trials{font-size:12.5px;color:#62756b;margin-inline-start:auto}
+.rp-card{background:#fff;border:1px solid #dce6e2;border-radius:14px;padding:14px;margin-bottom:12px;max-width:760px}
+.rp-card header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.rp-card header strong{font-size:15px}
+.rp-card header small{color:#62756b;margin-inline-start:6px}
+.rp-chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rp-chip{font-size:11.5px;border-radius:6px;padding:2px 8px;background:#eef4f0;color:#3f6150}
+.rp-chip.route{background:#e8f0fb;color:#1e4f8a}
+.rp-chip.pinned{background:#e7f2ec;color:#27624a;font-weight:700}
+.rp-alts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rp-alt{all:unset;cursor:pointer;font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid #cfdcd6;background:#fff}
+.rp-alt.on{background:#27624a;border-color:#27624a;color:#fff}
+.rp-alt:focus-visible{outline:2px solid #27624a;outline-offset:2px}
+.rp-auto strong{font-size:15px}
+.rp-auto-list{display:flex;flex-wrap:wrap;gap:4px 16px}
+.rp-variant{margin-top:4px}
+.rp-section{font-size:14px;color:#3d4f46;margin:4px 0 10px}
+.rp-fu{border-inline-start:4px solid #b98a32}
+.rp-fu-body{background:#e3f4e7;border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:15px;line-height:1.7}
+.rp-days{display:flex;gap:6px;margin-bottom:8px}
+.rp-result strong{font-size:14.5px}
+.rp-table-wrap{overflow-x:auto;margin-top:8px}
+.rp-table{width:100%;border-collapse:collapse;font-size:13px}
+.rp-table th,.rp-table td{padding:6px 4px;border-bottom:1px solid #e6ece9;text-align:center;white-space:nowrap}
+.rp-edited{display:block;font-size:10.5px;color:#8b6514}
+.rp-table thead th{font-size:12px;color:#62756b;font-weight:600}
+.rp-table tbody th{font-weight:700}
+.rp-table tr.best{background:#e7f2ec}
+.rp-table tr.worst{background:#fdf0ef}
+.rp-chip.trial{background:#fdf3e1;color:#8b6514}
+.rp-time{font-size:11.5px;color:#7b8d80}
+.rp-summary{margin:8px 0;font-size:13px;color:#3d4f46;background:#f7faf8;border-radius:8px;padding:8px 10px;line-height:1.7}
+.rp-msgs{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:13px}
+.rp-msgs li{padding:6px 10px;border-radius:10px;max-width:92%;line-height:1.6}
+.rp-msgs li.in{background:#f2f4f3;justify-self:start}
+.rp-msgs li.out{background:#e3f4e7;justify-self:end}
+.rp-reply{margin-top:10px}
+.rp-reply label,.rp-rule label{display:block;font-size:12.5px;font-weight:700;color:#3d4f46;margin:8px 0 4px}
+.rp-text,.rp-rule-reply{width:100%;box-sizing:border-box;font-size:15px;margin-bottom:6px;border-color:#9fc7b3}
+.rp-line{display:flex;gap:6px;align-items:flex-start}
+.rp-line .rp-text{flex:1}
+.rp-del{all:unset;cursor:pointer;flex:0 0 auto;width:32px;height:32px;line-height:32px;text-align:center;border-radius:8px;color:#b42318;background:#fdf0ef;font-size:14px}
+.rp-del:focus-visible{outline:2px solid #b42318;outline-offset:2px}
+.rp-add{all:unset;cursor:pointer;font-size:12.5px;color:#27624a;padding:2px 4px}
+.rp-action{font-size:12px;color:#8b6514;margin:6px 0 0}
+.rp-muted{font-size:12.5px;color:#7b8d80}
+.rp-pin{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:10px}
+.rp-pin-situation{margin-top:6px;width:100%;box-sizing:border-box}
+.rp-warn{color:#b42318;font-size:12.5px;margin:8px 0 0}
+.rp-instr{margin-top:10px;padding:10px;border:1px solid #d9e4dc;border-radius:10px;background:#f7faf8}
+.rp-instr label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.rp-instr-text{width:100%;box-sizing:border-box}
+.rp-instr-done{font-size:12px;color:#27624a;margin:6px 0 0}
+.rp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.rp-actions .btn-primary,.rp-actions .btn-secondary{width:auto!important;padding:10px 16px!important}
+.rp-actions .btn-primary[disabled]{opacity:.5}
+.rp-error{color:#b42318;font-size:13px;min-height:16px;margin-top:6px}
+.rp-tab:focus-visible,.rp-add:focus-visible{outline:2px solid #27624a;outline-offset:2px}
+@media (max-width:640px){
+  .rp-card{padding:12px}
+  .rp-actions .btn-primary{flex:1 1 100%;padding:13px!important;font-size:15px!important}
+  .rp-actions .btn-secondary{flex:1}
+  .rp-trials{margin-inline-start:0}
+}
+.rp-pick{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rp-section [data-rp-bulk]{margin-inline-start:8px;font-size:.8rem;padding:4px 10px}
+.cn-dialog{border:1px solid var(--border,#ddd);border-radius:14px;padding:18px;max-width:520px;width:calc(100% - 32px)}
+.cn-dialog h3{margin:0 0 6px}.cn-ctx{margin:0 0 10px;opacity:.75;font-size:.9rem}
+.cn-dialog textarea{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font:inherit}
+.cn-actions{display:flex;gap:8px;margin-top:10px}.cn-chat-btn{font-size:.8rem;padding:4px 10px;margin-inline-start:auto}
+.voice-btn{margin-top:6px;min-width:44px}.voice-btn.on{background:#fde8e8;color:#9f1239;border-color:#fecdd3}
+.cn-apply,.rp-keep{display:flex;gap:6px;align-items:center;font-size:.9rem;margin:8px 0}
+/* 12 Nov 2026: a recording whose transcription failed stays under its box (crm-voice-input.js) */
+.voice-keep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;min-width:0}
+.voice-keep audio{flex:1 1 180px;min-width:0;max-width:100%;height:40px}
+.voice-keep button{width:auto!important;min-height:40px;padding:6px 12px!important}
+/* 12 Nov 2026, part two: the 🎤 sits under every free-text box of the CRM, small and at the start of the line, whatever
+   the form around it (a column of fields, a grid, a label, a row of reply lines) */
+.voice-btn{width:auto!important;min-height:40px;padding:6px 14px!important;align-self:flex-start;justify-self:start;flex:0 0 auto}
+.rp-line .voice-btn{margin-top:0}
+label>.voice-btn{display:inline-flex}
+#crmAskText{z-index:3000}
+/* SQL123: clients a new listing fits, kept outside the best 20 */
+.rp-extras{margin:4px 0 14px}.rp-extras>summary{cursor:pointer}
+.rp-extras-title{font-size:13px;color:#3d4f46;margin:10px 0 6px}
+.rp-card.rp-extra{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px}
+.rp-card.rp-extra .rp-summary{margin:4px 0 0}

@@ -1,0 +1,142 @@
+/* Owner home page: four sections. The old sections stay in the page, hidden until "قائمة العمل الكاملة". */
+/* Boot gate (10 Nov 2026): owner account, home not drawn yet. Nothing of the old dashboard is painted; a light
+ * placeholder shaped like the home stands in. crm-owner-home.js removes .coh-boot after the first load (8 s at most); .coh-home keeps it. */
+:is(html.coh-boot,html.coh-home) #page-dash:not(.coh-on)>*{display:none!important}
+:is(html.coh-boot,html.coh-home) #page-dash:not(.coh-on)::before{content:'جاري تجهيز الرئيسية…';display:flex;align-items:flex-end;box-sizing:border-box;height:112px;padding:18px 20px;margin-bottom:16px;border-radius:20px;background:linear-gradient(145deg,#1f4d40,#2b6a57);color:#fff;font-size:15px;font-weight:700}
+:is(html.coh-boot,html.coh-home) #page-dash:not(.coh-on)::after{content:'';display:block;height:234px;background:linear-gradient(#fff,#fff) 0 0/calc(50% - 5px) 112px no-repeat,linear-gradient(#fff,#fff) 100% 0/calc(50% - 5px) 112px no-repeat,linear-gradient(#fff,#fff) 0 100%/calc(50% - 5px) 112px no-repeat,linear-gradient(#fff,#fff) 100% 100%/calc(50% - 5px) 112px no-repeat;opacity:.75;animation:cohPulse 1.2s ease-in-out infinite alternate}
+@keyframes cohPulse{to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){:is(html.coh-boot,html.coh-home) #page-dash:not(.coh-on)::after{animation:none}}
+/* 19 Nov 2026 (Ahmed: «ما اريد النسخة القديمة ابدا»): an account with the new home (.coh-home, set by crm-owner-home.js from its role)
+ * never sees the old dashboard, also when the home is slow or a read fails: the placeholder stays and the home keeps retrying. */
+html.coh-home.coh-slow #page-dash:not(.coh-on)::before{content:'الاتصال بطيء، نكمل المحاولة…'}
+/* 19 Nov 2026 (Ahmed: «إيه، سرّعها»): the old sections are not read any more for these accounts and never shown */
+:is(#page-dash.coh-on,html.coh-home #page-dash)>:is(.ops-dashboard-intro,#opsEmployeeTargets,#opsDailyWork,#crmQuickVisits){display:none!important}
+.coh{display:grid;gap:14px;margin-bottom:14px}
+.coh[hidden]{display:none}
+.coh-sec{padding:16px!important;min-width:0}
+.coh-title{margin:0 0 12px;font-size:17px;font-weight:700}
+.coh-subhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px}
+.coh-subhead:first-child{margin-top:0}
+.coh-subhead h3{margin:0;font-size:14px;font-weight:700}
+.coh-subhead b,.coh-title b,.coh-info b,.coh-novideo b{color:#9a6b12}
+.coh-add,.coh-more{background:none;border:0;padding:6px 0;color:#9a6b12;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.coh-more{display:block;margin-top:6px}
+.coh-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:6px}
+.coh-link{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border:1px solid #eadfc6;border-radius:10px;background:#fbf7ec;font:inherit;font-size:14px;font-weight:600;color:inherit;cursor:pointer;text-align:start}
+.coh-link b{font-size:17px;color:#9a6b12}
+.coh-list{list-style:none;margin:0;padding:0}
+.coh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #efe7d6}
+.coh-row:first-child{border-top:0}
+.coh-info{flex:1 1 0;min-width:0;display:grid;gap:2px}
+.coh-info strong{font-size:14px;overflow-wrap:anywhere}
+.coh-info small{font-size:12px;color:#6f6552;overflow-wrap:anywhere}
+.coh-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.coh-late{color:#b3321f;font-weight:600}
+.coh-twin{display:grid;gap:4px;padding:10px 0;border-top:1px solid #efe7d6}.coh-twin:first-child{border-top:0}
+.coh-twin strong{font-size:14px;overflow-wrap:anywhere}.coh-twin small,.coh-twin p{margin:0;font-size:12px;color:#6f6552}
+.coh-twin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.coh-twin-actions button{width:auto!important}
+.coh-go{flex:0 0 auto;width:auto!important;white-space:nowrap}
+.coh-empty{margin:4px 0;font-size:13px;color:#6f6552}
+.coh-since{margin:-6px 0 10px;font-size:12px;color:#6f6552}
+.coh-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.coh-stat{display:grid;gap:2px;padding:10px 12px;border:1px solid #efe7d6;border-radius:10px;min-width:0}
+.coh-stat strong{font-size:22px;line-height:1.2;text-align:start}
+.coh-stat small{font-size:12px;color:#6f6552}
+.coh-novideo{margin-top:10px;font-size:13px}
+.coh-novideo p{margin:4px 0 0;color:#6f6552;overflow-wrap:anywhere}
+.coh-full{justify-self:start}
+#cohIg .ig-discovery-alert{margin:12px 0 0;padding:0;background:none;border:0;box-shadow:none;display:block}
+#cohIg .ig-discovery-alert[hidden]{display:none}
+#cohIg .ig-home-novideo{display:none}
+#cohSheetBody .ig-discovery-alert{margin:0;padding:0;background:none;border:0;box-shadow:none;display:block}
+#cohSheetBody .ig-discovery-alert[hidden]{display:none}
+#cohSheetBody .ig-home-novideo{display:none}
+@media(max-width:600px){.coh-sec{padding:12px!important}.coh-row{flex-wrap:wrap}.coh-info{flex:1 1 100%}.coh-go{width:100%!important}}
+
+/* Paused chats panel (9 Nov 2026) */
+.coh-ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.coh-paused{align-items:flex-start;flex-wrap:wrap}
+.coh-paused .coh-info small:first-of-type{margin-inline-start:6px;color:#9a6b12}
+.coh-paused-actions{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto}
+.coh-paused-actions .coh-go{min-height:44px}
+@media(max-width:560px){.coh-paused-actions{width:100%}.coh-paused-actions .coh-go{flex:1 1 0}}
+
+/* ===== Redesign 9 Nov 2026: short home, tiles, sheet ===== */
+#page-dash.coh-on .dash-toolbar,#page-dash.coh-on .ops-eyebrow,#page-dash.coh-on .ops-account-line,#page-dash.coh-on h1.page-title{display:none!important}
+#page-dash.coh-on .ops-dashboard-header{margin-bottom:8px;gap:0}
+#crmOwnerHome>#crmFollowups{display:none!important}
+.coh{gap:16px}
+.coh-hello{display:grid;gap:2px;padding:18px 20px;border-radius:20px;background:linear-gradient(145deg,#1f4d40,#2b6a57);color:#fff}
+.coh-hello strong{font-size:20px;font-weight:800}
+.coh-hello span{font-size:13px;opacity:.82}
+.coh-hello p{margin:8px 0 0;font-size:15px;font-weight:600}
+.coh-hello b{color:#ffd98a;font-size:18px}
+.coh-h{margin:0 0 10px;font-size:17px;font-weight:800}
+.coh-h3{margin:14px 0 8px;font-size:13px;font-weight:700;color:#6f6552}
+.coh-h3 small{font-weight:400}
+.coh-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.coh-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.coh-tile{display:grid;gap:2px;justify-items:start;text-align:start;min-height:112px;padding:14px;border:1px solid #e6e1d4;border-radius:18px;background:#fff;font:inherit;color:inherit;cursor:pointer;position:relative;transition:transform .15s}
+.coh-tile:active{transform:scale(.98)}
+.coh-tile b{font-size:34px;line-height:1.1;font-weight:800;color:#3b3a35}
+.coh-tile span{font-size:15px;font-weight:700;line-height:1.35}
+.coh-tile small{font-size:12px;color:#6f6552}
+.coh-tile.urgent{background:linear-gradient(145deg,#fff4d9,#ffe7b0);border-color:#d9a441;box-shadow:0 8px 22px rgba(217,164,65,.28)}
+.coh-tile.urgent b{color:#8a5a00}
+.coh-tile.urgent:before{content:'';position:absolute;top:12px;inset-inline-end:12px;width:10px;height:10px;border-radius:50%;background:#d9482b;box-shadow:0 0 0 4px rgba(217,72,43,.18)}
+.coh-quick:empty,.coh-quick>div:empty{display:none}
+.coh-summary .coh-stats,#cohSummary .coh-stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+#cohSummary .coh-stat{padding:8px 10px}
+#cohSummary .coh-stat strong{font-size:20px}
+#cohSummary .coh-stat small{font-size:11px}
+.coh-links2{display:flex;gap:16px;margin-top:8px}
+.coh-novideo summary{cursor:pointer;font-weight:600}
+/* sheet */
+body.coh-lock{overflow:hidden}
+.coh-sheet{position:fixed;inset:0;z-index:2500;display:flex;align-items:flex-end;justify-content:center}
+.coh-sheet[hidden]{display:none}
+.coh-sheet-bg{position:absolute;inset:0;background:rgba(28,31,28,.45)}
+.coh-sheet-box{position:relative;display:flex;flex-direction:column;width:100%;max-width:760px;max-height:92vh;background:#faf8f2;border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.2)}
+@media(min-width:760px){.coh-sheet{align-items:center}.coh-sheet-box{border-radius:24px;max-height:86vh}}
+.coh-sheet-box>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid #eadfc6}
+.coh-sheet-box h2{margin:0;font-size:18px;font-weight:800}
+.coh-sheet-x{min-width:44px;min-height:44px;border:0;border-radius:14px;background:#fff;font-size:18px;cursor:pointer}
+#cohSheetBody{overflow:auto;padding:14px 18px calc(24px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+#cohSheetBody>#crmFollowups{display:block!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;backdrop-filter:none}
+#cohSheetBody>#crmFollowups[hidden]{display:none!important}
+#cohSheetBody .cfu-title{display:none}
+#page-dash.coh-on>#crmFollowups{display:none!important}
+/* 12 Nov 2026: «ارسل السعر للمالك» on a price study row */
+.coh-price-form{display:grid;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--border,#e5e7eb);border-radius:10px}
+.coh-price-form label{display:grid;gap:4px}
+.coh-price-form textarea{width:100%;min-height:84px;resize:vertical}
+/* 12 Nov 2026 (R40): the ignored chats sit under the paused list behind one quiet link */
+.coh-ignored{margin-top:18px;padding-top:12px;border-top:1px solid var(--border,#e5e7eb)}
+.coh-ignored-link{background:none;border:0;padding:6px 2px;color:var(--text-muted,#6b7280);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.coh-ignored-link b{font-weight:600}
+.coh-paused-actions .coh-ignore{color:var(--text-muted,#6b7280)}
+
+/* 17 Nov 2026 (Ahmed: «تلغي اي شي متشابه وتبسط الصفحه»): a short greeting line, yesterday's unasked visits inside the visits
+ * tile, the agent's inventory reminder said once (the summary has the numbers), system updates and usage folded away. */
+.coh-hello{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 18px;border-radius:16px}
+.coh-hello strong{font-size:18px}
+#crmOwnerHome:not([hidden])>#crmVisitsUnasked{display:none!important}
+#page-dash.coh-on>#employeeInventoryReminder{display:none!important}
+.coh-fold>summary{cursor:pointer;font-size:14px;font-weight:700;list-style-position:inside}
+.coh-fold>summary small{font-weight:400;color:#6f6552;margin-inline-start:6px}
+.coh-fold[open]>summary{margin-bottom:8px}
+.coh-usage-line{margin:0;padding:0 4px;font-size:12px;color:#6f6552}
+#cohSheetBody .ccm-list{margin-bottom:16px}
+.coh-usage-num{white-space:nowrap}
+/* 17 Nov 2026: branch goals card (crm-owner-home.js drawGoals) */
+.coh-goals .coh-h small{font-size:12px;font-weight:500;color:#6f6552}
+.coh-goal-row+.coh-goal-row{margin-top:10px}
+.coh-goal-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.coh-goal{display:grid;gap:2px;padding:10px 12px;border:1px solid #efe7d6;border-radius:10px;min-width:0;background:#fffdf8}
+.coh-goal b{font-size:20px;line-height:1.2;text-align:start}
+.coh-goal b small{font-size:13px;font-weight:600;color:#8a7f69}
+.coh-goal>small{font-size:12px;color:#6f6552}
+.coh-goal.met{border-color:#b9dcc6;background:#f1faf4}
+.coh-goal.met b{color:#1f6b45}
+/* 19 Nov 2026: the home drawn from the saved copy says it is updating until the fresh read replaces it (crm-owner-home.js) */
+.coh.coh-stale .coh-hello span::after{content:' · يتحدث…';opacity:.9}

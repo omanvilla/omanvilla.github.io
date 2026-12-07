@@ -1,0 +1,53 @@
+/* Daily follow-ups list. */
+.cfu{padding:16px!important;margin-bottom:14px;min-width:0}
+.coh .cfu{margin-bottom:0}
+.cfu[hidden]{display:none}
+.cfu-title{margin:0 0 4px;font-size:17px;font-weight:700}
+.cfu-title b,.cfu-tab b{color:#9a6b12}
+.cfu-hint{margin:0 0 10px;font-size:12px;color:#6f6552}
+.cfu-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.cfu-tab{min-height:36px;padding:6px 14px;border:1px solid #eadfc6;border-radius:18px;background:#fff;font:inherit;font-size:13px;cursor:pointer}
+.cfu-tab.on{background:#fbf7ec;border-color:#9a6b12;font-weight:700}
+.cfu-list{list-style:none;margin:0;padding:0}
+.cfu-row{display:grid;gap:6px;padding:12px 0;border-top:1px solid #efe7d6;min-width:0}
+.cfu-row:first-child{border-top:0}
+.cfu-head{display:grid;gap:2px;min-width:0}
+.cfu-head strong{font-size:14px;overflow-wrap:anywhere}
+.cfu-head small,.cfu-auto{font-size:12px;color:#6f6552;overflow-wrap:anywhere}
+.cfu-text{margin:0;padding:8px 10px;border-radius:8px;background:#fbf7ec;font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.cfu-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cfu-actions>*{width:auto!important}
+.cfu-open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;text-decoration:none}
+.cfu-actions .btn-secondary{min-height:44px}
+.cfu-other{font-size:12px;color:#6f6552}
+.cfu-instr{display:grid;gap:6px;padding:10px;border:1px solid #eadfc6;border-radius:8px;background:#fff}
+.cfu-instr[hidden]{display:none}
+.cfu-instr label{font-size:13px;font-weight:700}
+.cfu-instr-text{width:100%;min-height:64px;font:inherit;font-size:14px;box-sizing:border-box}
+.cfu-instr .voice-btn{justify-self:start;width:auto!important;min-height:40px}
+.cfu-instr-done{margin:0;font-size:12px;color:#2f6b3a;overflow-wrap:anywhere}
+.cfu-err{font-size:12px;color:#a33}
+.cfu-err:empty{display:none}
+@media(max-width:600px){.cfu{padding:12px!important}.cfu-open{flex:1}}
+/* Follow-up wording comparison (R36, owner only). */
+.cfv{margin-top:14px;padding-top:12px;border-top:2px solid #efe7d6;min-width:0}
+.cfv-title{margin:0 0 4px;font-size:15px;font-weight:700}
+.cfv-kind{margin-top:12px}
+.cfv-kind h3{margin:0 0 6px;font-size:14px;font-weight:700}
+.cfv-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cfv-card{display:grid;gap:6px;padding:10px;border:1px solid #eadfc6;border-radius:8px;background:#fff;min-width:0}
+.cfv-card.off{opacity:.7}
+.cfv-head{display:flex;gap:8px;align-items:center;font-size:13px;color:#6f6552}
+.cfv-label{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:14px;background:#fbf7ec;border:1px solid #9a6b12;color:#9a6b12;font-size:14px}
+.cfv-note{font-size:12px;color:#6f6552;overflow-wrap:anywhere}
+.cfv-decide{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#eef6ee;color:#2f6b3a;font-size:13px}
+.cfv-table{width:100%;border-collapse:collapse;font-size:12px}
+.cfv-table th,.cfv-table td{padding:5px 4px;text-align:start;border-top:1px solid #efe7d6;font-weight:400}
+.cfv-table thead th{border-top:0;color:#6f6552}
+.cfv-table .cfv-total th,.cfv-table .cfv-total td{font-weight:700}
+.cfv-table small{color:#6f6552}
+.cfv-add{display:grid;gap:6px;margin-top:10px}
+.cfv-add label{font-size:13px;font-weight:700}
+.cfv-text{width:100%;min-height:60px;font:inherit;font-size:14px;box-sizing:border-box}
+.cfv-old{margin-top:8px;font-size:13px}
+.cfv-old summary{cursor:pointer;color:#6f6552;margin-bottom:8px}
