@@ -17,7 +17,7 @@
   const isBoss=()=>['owner','manager'].includes(role());
   const muscatToday=()=>new Date(Date.now()+4*3600000).toISOString().slice(0,10);
   let day=null,data=null,brain=null,loading=false,openId=null,tab=null;try{tab=localStorage.getItem('crmDayTasksTab');}catch(_){}const picked=new Map(),notes=new Map(),meets=new Map();
-  const ERR={not_your_task:'هذي المهمة مب لك',result_required:'لازم تختار وش صار أول',day_task_not_found:'المهمة ما عادت موجودة',not_authorized:'ما عندك صلاحية',meet_details_required:'اختاري وين الموعد (المكتب ولا عند العقار) ومتى (اليوم والساعة)'};
+  const ERR={note_required:'اكتبي ملخص الاتصال أول: وش قال ووش الخطوة الجاية (ما رد بس ما يحتاج)',not_your_task:'هذي المهمة مب لك',result_required:'لازم تختار وش صار أول',day_task_not_found:'المهمة ما عادت موجودة',not_authorized:'ما عندك صلاحية',meet_details_required:'اختاري وين الموعد (المكتب ولا عند العقار) ومتى (اليوم والساعة)'};
   const errText=e=>{const raw=String(e&&(e.message||e.error)||e||'');for(const k of Object.keys(ERR))if(raw.includes(k))return ERR[k];return 'ما انحفظ: '+raw;};
 
   const digits=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===8)d='968'+d;return d;};
@@ -151,7 +151,7 @@
         +(canClose?'<button type="button" class="dt-link" data-dt="undo" data-id="'+esc(it.id)+'">'+G(it,'ضغطت بالغلط؟ رجّعها «باقي»','ضغطت بالغلط؟ رجّعيها «باقي»')+'</button>':'')+'</div>';
     }else if(canClose){
       const sel=picked.get(it.id)||'',rs=resultsOf(it),mt=sel&&needMeet(it,sel),ready=sel&&(!mt||meetReady(it.id));
-      h+='<div class="dt-sec dt-close-box"><div class="dt-steps">'+G(it,'عشان تسكّر المهمة: ① اختار وش صار ② اكتب ملاحظة قصيرة ③ اضغط «✅ خلصت»','عشان تسكّرين المهمة: ① اختاري وش صار ② اكتبي ملاحظة قصيرة (وش قال) ③ اضغطي «✅ خلصت»')+'</div>'
+      h+='<div class="dt-sec dt-close-box"><div class="dt-steps">'+G(it,'عشان تسكّر المهمة: ① اختار وش صار ② اكتب ملاحظة قصيرة ③ اضغط «✅ خلصت»','عشان تسكّرين المهمة: ① اختاري وش صار ② اكتبي ملخص (وش قال ووش الخطوة الجاية، لازم إلا «ما رد») ③ اضغطي «✅ خلصت»')+'</div>'
         +'<div class="dt-lab">✅ وش صار؟ '+G(it,'اختار','اختاري')+' وحدة</div><div class="dt-results">'
         +rs.map(r=>'<button type="button" class="dt-r'+(sel===r.key?' on':'')+'" data-dt="pick" data-id="'+esc(it.id)+'" data-k="'+esc(r.key)+'">'+esc(r.label)+'</button>').join('')+'</div>'
         +(sel&&needMeet(it,sel)?meetBox(it):'')
@@ -268,6 +268,8 @@
     const k=picked.get(id);if(!k){toast(isBoss()?'اختار وش صار أول':'اختاري وش صار أول','error');return;}
     const it0=(data&&data.items||[]).find(i=>i.id===id),meet=it0&&needMeet(it0,k);
     if(meet&&!meetReady(id)){toast(isBoss()?'اختار وين ومتى الموعد':'اختاري وين ومتى الموعد','error');return;}
+    // SQL256 / rulebook 6.21: a call needs a short summary before it closes (except «ما رد»); Ahmed is not blocked
+    if(role()!=='owner'&&it0&&['call','owner','booking','visit'].includes(it0.kind)&&k!=='no_answer'&&String(notes.get(id)||'').replace(/[^\u0621-\u064Aa-zA-Z0-9\u0660-\u0669]/g,'').length<5){toast(ERR.note_required,'error');const ta=document.getElementById('dtN-'+id);if(ta)ta.focus();return;}
     const btn=document.querySelector('.dt-done-btn[data-id="'+id+'"]');if(btn){btn.disabled=true;btn.textContent='جاري الحفظ…';}
     try{
       const r=await supa.rpc('crm_day_task_done',{p_id:id,p_result:k,p_note:notes.get(id)||null,p_place:meet?(meets.get(id)||{}).place:null,p_when:meet?meetWhen(id):null});if(r.error)throw r.error;
