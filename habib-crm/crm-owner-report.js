@@ -56,7 +56,8 @@
     // «بركاء الرميس» already names the wilayat: it is not written twice
     const area=String(p.area||'').trim(),wilayat=String(p.wilayat||'').trim();
     return {company:p.company_name||'',title:p.title||'العقار',place:[area,area.includes(wilayat)?'':wilayat].filter(Boolean).join(' ، '),
-      price:known(p.price)&&Number(p.price)>0?Number(p.price):null,rent:p.listing_purpose==='rent',
+      // 4.23 (Ahmed 8 Dec 2026): the owner hears only his net, never the offer price; owner_net is hidden from staff, so staff see none
+      net:known(p.owner_net)&&Number(p.owner_net)>0?Number(p.owner_net):null,rent:p.listing_purpose==='rent',
       start:start?start.toISOString():null,startKind:agreed?'agreement':'registered',today:today.toISOString(),days,
       marketing:{count:posts.length,views:sum(posts,'views'),reach:sum(posts,'reach'),interactions:sum(posts,'interactions'),
         channels:channels.map(c=>({label:c.label,count:c.rows.length,views:sum(c.rows,'views')})),posts,lastSynced:synced.length?new Date(Math.max(...synced)).toISOString():null},
@@ -69,7 +70,7 @@
   const total=s=>s.known?num(s.total):NA;
   const partial=(s,count,word)=>s.known&&s.known<count?word+' متاحة لـ '+num(s.known)+' من '+num(count)+' منشورات':'';
   const period=m=>(m.start?'من '+day(m.start)+' إلى '+day(m.today)+(m.days?' ('+num(m.days)+' يوم)':''):'حتى '+day(m.today));
-  const priceText=m=>m.price==null?'':num(m.price)+' ر.ع'+(m.rent?' (إيجار)':'');
+  const priceText=m=>m.net==null?'':num(m.net)+' ر.ع'+(m.rent?' (إيجار)':'');
   const reasonLine=r=>r.label===OTHER_REASON?r.label:'السبب: '+r.label;
   const fileName=m=>'تقرير-أداء-'+String(m.title||'العقار').replace(/[\\/:*?"<>|]+/g,' ').trim();
 
@@ -78,7 +79,7 @@
     const fact=(label,value)=>value?'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>':'';
     const line=(label,value)=>'<tr><th scope="row">'+esc(label)+'</th><td>'+esc(value)+'</td></tr>';
     let h='<article class="cor-page" dir="rtl"><header class="cor-head"><div><small>'+esc(m.company||'Habib Sons Real Estate')+'</small><h1>تقرير أداء العقار</h1></div><time>'+esc(day(m.today))+'</time></header>';
-    h+='<dl class="cor-facts">'+fact('العقار',m.title)+fact('المنطقة',m.place)+fact('السعر المعروض',priceText(m))+fact(m.startKind==='agreement'?'مدة التسويق (من بداية الاتفاقية)':'مدة التسويق',period(m))+'</dl>';
+    h+='<dl class="cor-facts">'+fact('العقار',m.title)+fact('المنطقة',m.place)+fact('الصافي',priceText(m))+fact(m.startKind==='agreement'?'مدة التسويق (من بداية الاتفاقية)':'مدة التسويق',period(m))+'</dl>';
     h+='<div class="cor-tiles">'+tile(total(mk.views),'مجموع المشاهدات',partial(mk.views,mk.count,'المشاهدات'))+tile(num(mk.count),'منشورات وإعلانات')+tile(num(m.clients.inbound),'عملاء استفسروا')+tile(num(m.visits.done),'زيارات تمت')+'</div>';
     h+='<section><h2>التسويق</h2>';
     if(!mk.count)h+='<p class="cor-empty">لا توجد منشورات مسجلة لهذا العقار حتى الآن.</p>';
@@ -104,7 +105,7 @@
   function text(m){
     const mk=m.marketing,out=['تقرير أداء العقار','العقار: '+m.title];
     if(m.place)out.push('المنطقة: '+m.place);
-    if(priceText(m))out.push('السعر المعروض: '+priceText(m));
+    if(priceText(m))out.push('الصافي: '+priceText(m));
     out.push('مدة التسويق: '+period(m),'','التسويق','• منشورات وإعلانات: '+num(mk.count));
     if(mk.count){
       mk.channels.forEach(c=>out.push('• '+c.label+': المنشورات '+num(c.count)+'، المشاهدات '+(c.views.known?num(c.views.total):NA)));
@@ -122,7 +123,7 @@
 
   // the same report as rows for Excel
   function csvRows(m){
-    const mk=m.marketing,rows=[['تقرير أداء العقار'],['العقار',m.title],['المنطقة',m.place],['السعر المعروض',m.price==null?'':m.price],
+    const mk=m.marketing,rows=[['تقرير أداء العقار'],['العقار',m.title],['المنطقة',m.place],['الصافي',m.net==null?'':m.net],
       ['بداية التسويق',m.start?day(m.start):''],['تاريخ التقرير',day(m.today)],['عدد الأيام',m.days==null?'':m.days],[],
       ['منشورات وإعلانات',mk.count],['مجموع المشاهدات',mk.views.known?mk.views.total:NA],['مجموع التفاعلات',mk.interactions.known?mk.interactions.total:NA],[],
       ['عملاء استفسروا عن العقار',m.clients.inbound],['عملاء زاروا بدون استفسار مسجل قبلها',m.clients.visitOnly],
