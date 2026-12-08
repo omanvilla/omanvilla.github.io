@@ -11,7 +11,7 @@
 (function(){
   'use strict';
   const root=window;
-  const CHANNEL={instagram:'إنستغرام',facebook:'فيسبوك',youtube:'يوتيوب',oman_reel:'عُمان ريل',signboard:'لوحة على العقار',referral:'إحالات',other:'قناة أخرى'};
+  const CHANNEL={instagram:'إنستغرام',facebook:'فيسبوك',youtube:'يوتيوب',oman_reel:'عُمان ريل',tiktok:'تيك توك',signboard:'لوحة على العقار',referral:'إحالات',other:'قناة أخرى'};
   const EVENT={publish:'نشر',update:'تحديث',install:'تركيب',remove:'إزالة',other:'نشاط'};
   const REASON={price:'السعر',price_value_mismatch:'السعر مقابل العقار',location:'الموقع',area:'المساحة',built_size:'مساحة البناء',land_size:'مساحة الأرض',
     layout:'تقسيم الغرف',room_layout:'تقسيم الغرف',design:'التصميم',finishing:'التشطيب',parking:'المواقف / الحوش',financing:'التمويل',
