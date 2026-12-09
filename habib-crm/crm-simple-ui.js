@@ -302,7 +302,7 @@
   const ICON={daily:'<svg class="ui-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>',
     viewings:'<svg class="ui-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>'};
   function addPhoneNav(){
-    const nav=document.getElementById('mobileBottomNav');if(!nav||nav.querySelector('[data-page="daily"]'))return;
+    const nav=document.getElementById('mobileBottomNav');if(!nav||nav.classList.contains('crm-nav-7')||nav.querySelector('[data-page="daily"],[data-page="mytasks"],[data-page="viewings"]'))return; // 9 Dec: «المهام» became mytasks, so a second run (load) added the pair again
     const clients=nav.querySelector('[data-page="clients"]'),props=nav.querySelector('[data-page="properties"]');if(!clients||!props)return;
     const make=(page,label)=>{const b=document.createElement('button');b.type='button';b.className='mobile-nav-btn';b.dataset.page=page;
       b.addEventListener('click',()=>{if(typeof navigate==='function')navigate(page,null);});
