@@ -76,6 +76,7 @@
   // «اليوم»/«بكره» are stored with their date, so the alert stays right when read the next day
   const dayDate=off=>{const b=(data&&data.today)||muscatToday();const d=new Date(b+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+off);return d.getUTCDate()+'/'+(d.getUTCMonth()+1);};
   const meetWhen=id=>{const m=meets.get(id)||{},tm=(m.time||'').trim();return m.day==='other'?tm:((m.day==='بكره'?'بكره '+dayDate(1):'اليوم '+dayDate(0))+' '+tm).trim();};
+  const noteOk=id=>String(notes.get(id)||'').replace(/[^\u0621-\u064Aa-zA-Z0-9\u0660-\u0669]/g,'').length>=5;
   const meetReady=id=>{const m=meets.get(id)||{};return !!(m.place&&m.day&&(m.time||'').trim().length>=1);};
   // 29 Nov (Ahmed: «لازم تفرق بيني وبينها»): the owner's own tasks speak to him (اتصل، قول)، Maram's to her (اتصلي، قولي)
   const mine=it=>!!data&&it.assignee===data.me;
@@ -150,15 +151,15 @@
         +'<br><small>'+esc(fmtTime(it.done_at))+(it.done_by_name?' · '+esc(it.done_by_name):'')+'</small></div>'
         +(canClose?'<button type="button" class="dt-link" data-dt="undo" data-id="'+esc(it.id)+'">'+G(it,'ضغطت بالغلط؟ رجّعها «باقي»','ضغطت بالغلط؟ رجّعيها «باقي»')+'</button>':'')+'</div>';
     }else if(canClose){
-      const sel=picked.get(it.id)||'',rs=resultsOf(it),mt=sel&&needMeet(it,sel),ready=sel&&(!mt||meetReady(it.id));
+      const sel=picked.get(it.id)||'',rs=resultsOf(it),mt=sel&&needMeet(it,sel),ready=sel?(!mt||meetReady(it.id)):noteOk(it.id);
       h+='<div class="dt-sec dt-close-box"><div class="dt-steps">'+G(it,'عشان تسكّر المهمة: ① اختار وش صار ② اكتب ملاحظة قصيرة ③ اضغط «✅ خلصت»','عشان تسكّرين المهمة: ① اختاري وش صار ② اكتبي ملخص (وش قال ووش الخطوة الجاية، لازم إلا «ما رد») ③ اضغطي «✅ خلصت»')+'</div>'
-        +'<div class="dt-lab">✅ وش صار؟ '+G(it,'اختار','اختاري')+' وحدة</div><div class="dt-results">'
+        +'<div class="dt-lab">✅ وش صار؟ '+G(it,'اختار','اختاري')+' وحدة (أو اكتب ملاحظة بس)</div><div class="dt-results">'
         +rs.map(r=>'<button type="button" class="dt-r'+(sel===r.key?' on':'')+'" data-dt="pick" data-id="'+esc(it.id)+'" data-k="'+esc(r.key)+'">'+esc(r.label)+'</button>').join('')+'</div>'
         +(sel&&needMeet(it,sel)?meetBox(it):'')
         +'<label class="dt-lab" for="dtN-'+esc(it.id)+'">📝 ملاحظة (وش قال بالضبط)</label>'
         +'<textarea id="dtN-'+esc(it.id)+'" class="fta dt-note" rows="2" dir="auto" data-id="'+esc(it.id)+'">'+esc(notes.get(it.id)||'')+'</textarea>'
         +'<button type="button" class="btn-primary dt-done-btn" data-dt="done" data-id="'+esc(it.id)+'"'+(ready?'':' disabled')+'>✅ خلصت</button>'
-        +(ready?'':'<small class="dt-why">🔒 '+(!sel?G(it,'الزر يشتغل بعد ما تختار وش صار من فوق','الزر يشتغل بعد ما تختارين وش صار من فوق'):G(it,'الزر يشتغل بعد ما تختار وين ومتى الموعد','الزر يشتغل بعد ما تختارين وين ومتى الموعد'))+'</small>')
+        +(ready?'':'<small class="dt-why">🔒 '+(!sel?G(it,'اختار وش صار من فوق، أو اكتب ملاحظة وحدها وبيشتغل الزر','اختاري وش صار من فوق، أو اكتبي ملاحظة وحدها (5 حروف أو أكثر) وبيشتغل الزر'):G(it,'الزر يشتغل بعد ما تختار وين ومتى الموعد','الزر يشتغل بعد ما تختارين وين ومتى الموعد'))+'</small>')
         +(sel&&needMeet(it,sel)?'<small class="dt-hint">'+(isBoss()?'🔥 يوصلك واتساب بعد 3 إلى 5 دقايق فيه وين ومتى.':'🔥 أحمد يوصله واتساب بعد 3 إلى 5 دقايق فيه وين ومتى. لو ضغطتي بالغلط رجّعيها «باقي» بسرعة، وما يوصله شي.')+'</small>':'')+'</div>';
     }
     return h+'</div>';
@@ -265,7 +266,7 @@
     finally{loading=false;}
   }
   async function done(id){
-    const k=picked.get(id);if(!k){toast(isBoss()?'اختار وش صار أول':'اختاري وش صار أول','error');return;}
+    let k=picked.get(id);if(!k){if(noteOk(id))k='note';else{toast(isBoss()?'اختار وش صار، أو اكتب ملاحظة':'اختاري وش صار، أو اكتبي ملاحظة (5 حروف أو أكثر)','error');return;}}
     const it0=(data&&data.items||[]).find(i=>i.id===id),meet=it0&&needMeet(it0,k);
     if(meet&&!meetReady(id)){toast(isBoss()?'اختار وين ومتى الموعد':'اختاري وين ومتى الموعد','error');return;}
     // SQL256 / rulebook 6.21: a call needs a short summary before it closes (except «ما رد»); Ahmed is not blocked
@@ -328,7 +329,7 @@
       else if(a==='prev'||a==='next'){day=shiftDay(day||muscatToday(),a==='prev'?-1:1);openId=null;data=null;load();}
       else if(a==='today'){day=muscatToday();openId=null;data=null;load();}
     });
-    document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList)return;if(t.classList.contains('dt-note'))notes.set(t.dataset.id,t.value);
+    document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList)return;if(t.classList.contains('dt-note')){notes.set(t.dataset.id,t.value);if(!picked.get(t.dataset.id)){const b=document.querySelector('.dt-done-btn[data-id="'+t.dataset.id+'"]');if(b)b.disabled=!noteOk(t.dataset.id);}}
       if(t.classList.contains('dt-meet-time')){const m=Object.assign({},meets.get(t.dataset.id)||{});m.time=t.value;meets.set(t.dataset.id,m);
         const btn=document.querySelector('.dt-done-btn[data-id="'+t.dataset.id+'"]');if(btn)btn.disabled=!meetReady(t.dataset.id);}});
   }
