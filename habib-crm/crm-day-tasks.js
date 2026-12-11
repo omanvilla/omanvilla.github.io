@@ -274,8 +274,12 @@
     const btn=document.querySelector('.dt-done-btn[data-id="'+id+'"]');if(btn){btn.disabled=true;btn.textContent='جاري الحفظ…';}
     try{
       const r=await supa.rpc('crm_day_task_done',{p_id:id,p_result:k,p_note:notes.get(id)||null,p_place:meet?(meets.get(id)||{}).place:null,p_when:meet?meetWhen(id):null});if(r.error)throw r.error;
+      // 11 Dec (Ahmed: «جاري الحفظ» got slower after the first saves): the row is shown done at once from the server's
+      // answer; the full list (150+ rows on a busy day) refreshes in the background instead of holding the button
+      if(it0){it0.status='done';it0.result_key=k;it0.result_label=(r.data&&r.data.label)||it0.result_label;it0.result_note=notes.get(id)||null;it0.done_at=new Date().toISOString();}
       picked.delete(id);notes.delete(id);meets.delete(id);openId=null;
-      toast(r.data&&r.data.alert_in_minutes?(isBoss()?'انحفظت 📅 ويوصلك الموعد بعد دقايق':'انحفظت 📅 وأحمد يوصله الموعد بعد 3 إلى 5 دقايق'):'انحفظت ✅','success');await load(true);
+      toast(r.data&&r.data.alert_in_minutes?(isBoss()?'انحفظت 📅 ويوصلك الموعد بعد دقايق':'انحفظت 📅 وأحمد يوصله الموعد بعد 3 إلى 5 دقايق'):'انحفظت ✅','success');
+      render();homeTile();setTimeout(()=>load(true),400);
     }catch(e){toast(errText(e),'error');if(btn){btn.disabled=false;btn.textContent='✅ خلصت';}}
   }
   // SQL175: the clock starts at her first real action on her own task (call, WhatsApp, copy, picking a result), not when she reads it
