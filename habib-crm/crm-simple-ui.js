@@ -135,7 +135,7 @@
   ];
   // 3 Dec 2026 (Ahmed: «قسم المحاسبة ضروري … نعرف المصاريف»): expenses back in the menu for the owner (navigate() still
   // blocks anyone without canViewFinancials()).
-  const RETIRED_NAV=['calendar','deposits','activityLog','backup'];
+  const RETIRED_NAV=['calendar','deposits','activityLog','backup','expenses']; // expenses frozen 11 Dec 2026 (rulebook 8.12: Ahmed's sheet is the only money source)
   const navKey=link=>((link.getAttribute('onclick')||'').match(/navigate\('([^']+)'/)||[])[1]||'';
   function groupNav(){
     const area=document.querySelector('#sidebar .nav-area');if(!area)return;
