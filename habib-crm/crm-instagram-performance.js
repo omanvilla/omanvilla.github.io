@@ -36,7 +36,8 @@
     const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);const state=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
     sessionStorage.setItem('instagram_oauth_state',state);sessionStorage.setItem('instagram_oauth_user',currentUser.id);
     sessionStorage.setItem('instagram_oauth_partner',typeof partner==='string'&&/^[a-z0-9._]{1,30}$/.test(partner)?partner:'');
-    const scope='pages_show_list,pages_read_engagement,instagram_basic,instagram_manage_insights';
+    // 12 Dec 2026 rule 9.41: instagram_content_publish so montage Trial Reels can be published from the CRM connection (main account only).
+    const scope='pages_show_list,pages_read_engagement,instagram_basic,instagram_manage_insights'+(typeof partner==='string'&&partner?'':',instagram_content_publish');
     location.assign('https://www.facebook.com/v25.0/dialog/oauth?client_id=1639659247753419&redirect_uri='+encodeURIComponent('https://omanvilla.github.io/habib-crm/')+'&response_type=token&auth_type=rerequest&return_scopes=true&scope='+encodeURIComponent(scope)+'&state='+encodeURIComponent(state));
   }
   function captureOAuth(){
