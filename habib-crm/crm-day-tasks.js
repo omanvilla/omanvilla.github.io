@@ -81,6 +81,9 @@
   // 29 Nov (Ahmed: «لازم تفرق بيني وبينها»): the owner's own tasks speak to him (اتصل، قول)، Maram's to her (اتصلي، قولي)
   const mine=it=>!!data&&it.assignee===data.me;
   const G=(it,m,f)=>mine(it)&&isBoss()?m:f;
+  // BUG-055 (17 Dec, Ahmed: «ليش تكتب لي كأني انا بنت؟»): result labels come from the DB in Maram's voice; on the boss's own tasks say them to him
+  const MASC=[['اكتبيها','اكتبها'],['اكتبيه','اكتبه'],['اكتبي','اكتب'],['اختاري','اختار'],['سويتيها','سويتها']];
+  const LBL=(it,t)=>{t=String(t==null?'':t);if(!(mine(it)&&isBoss()))return t;for(const [f,m] of MASC)t=t.split(f).join(m);return t;};
   const mins=(a,b)=>Math.max(1,Math.round((new Date(b)-new Date(a))/60000));
   const dur=m=>m<60?(m+(m>=3&&m<=10?' دقايق':' دقيقة')):(Math.floor(m/60)+' ساعة'+(m%60?' و'+(m%60)+' دقيقة':''));
   // SQL175: when she opened it, when she closed it, about how long it took
@@ -119,7 +122,7 @@
       +'<button type="button" class="dt-head" data-dt="toggle" data-id="'+esc(it.id)+'" aria-expanded="'+open+'">'
       +'<span class="dt-num">'+(done?'✓':n)+'</span><span class="dt-main"><b>'+esc(it.person_name)+'</b>'+badge
       +'<span class="dt-title">'+esc(it.title)+'</span>'
-      +(done?'<span class="dt-res'+(RES_HOT(it,it.result_key)?' dt-res-hot':'')+'">'+esc(it.result_label||'خلصت')+' · '+esc(fmtTime(it.done_at))+(meetText(it)?' · '+esc(meetText(it)):'')+(it.result_note?' · '+esc(it.result_note):'')+'</span>'
+      +(done?'<span class="dt-res'+(RES_HOT(it,it.result_key)?' dt-res-hot':'')+'">'+esc(LBL(it,it.result_label||'خلصت'))+' · '+esc(fmtTime(it.done_at))+(meetText(it)?' · '+esc(meetText(it)):'')+(it.result_note?' · '+esc(it.result_note):'')+'</span>'
             :(it.time_hint?'<span class="dt-when">🕐 '+esc(it.time_hint)+'</span>':'')+planLine(it))
       +(boss&&!mine(it)&&timeLine(it)?'<span class="dt-time">'+esc(timeLine(it))+'</span>':'')
       +'</span><span class="dt-arrow">'+(open?'▲':'▼')+'</span></button>';
@@ -147,14 +150,14 @@
       +'<button type="button" class="dt-copy" data-dt="copy" data-k="wa" data-id="'+esc(it.id)+'">📋 نسخ</button></div></div>';
     const canClose=boss||it.assignee===(data&&data.me);
     if(it.status==='done'){
-      h+='<div class="dt-sec dt-fin"><div class="dt-lab">✅ خلصت</div><div class="dt-txt">'+esc(it.result_label||'')+(meetText(it)?'<br>'+esc(meetText(it)):'')+(it.result_note?'<br>📝 '+esc(it.result_note):'')
+      h+='<div class="dt-sec dt-fin"><div class="dt-lab">✅ خلصت</div><div class="dt-txt">'+esc(LBL(it,it.result_label||''))+(meetText(it)?'<br>'+esc(meetText(it)):'')+(it.result_note?'<br>📝 '+esc(it.result_note):'')
         +'<br><small>'+esc(fmtTime(it.done_at))+(it.done_by_name?' · '+esc(it.done_by_name):'')+'</small></div>'
         +(canClose?'<button type="button" class="dt-link" data-dt="undo" data-id="'+esc(it.id)+'">'+G(it,'ضغطت بالغلط؟ رجّعها «باقي»','ضغطت بالغلط؟ رجّعيها «باقي»')+'</button>':'')+'</div>';
     }else if(canClose){
       const sel=picked.get(it.id)||'',rs=resultsOf(it),mt=sel&&needMeet(it,sel),ready=sel?(!mt||meetReady(it.id)):noteOk(it.id);
       h+='<div class="dt-sec dt-close-box"><div class="dt-steps">'+G(it,'عشان تسكّر المهمة: ① اختار وش صار ② اكتب ملاحظة قصيرة ③ اضغط «✅ خلصت»','عشان تسكّرين المهمة: ① اختاري وش صار ② اكتبي ملخص (وش قال ووش الخطوة الجاية، لازم إلا «ما رد») ③ اضغطي «✅ خلصت»')+'</div>'
         +'<div class="dt-lab">✅ وش صار؟ '+G(it,'اختار','اختاري')+' وحدة (أو اكتب ملاحظة بس)</div><div class="dt-results">'
-        +rs.map(r=>'<button type="button" class="dt-r'+(sel===r.key?' on':'')+'" data-dt="pick" data-id="'+esc(it.id)+'" data-k="'+esc(r.key)+'">'+esc(r.label)+'</button>').join('')+'</div>'
+        +rs.map(r=>'<button type="button" class="dt-r'+(sel===r.key?' on':'')+'" data-dt="pick" data-id="'+esc(it.id)+'" data-k="'+esc(r.key)+'">'+esc(LBL(it,r.label))+'</button>').join('')+'</div>'
         +(sel&&needMeet(it,sel)?meetBox(it):'')
         +'<label class="dt-lab" for="dtN-'+esc(it.id)+'">📝 ملاحظة (وش قال بالضبط)</label>'
         +'<textarea id="dtN-'+esc(it.id)+'" class="fta dt-note" rows="2" dir="auto" data-id="'+esc(it.id)+'">'+esc(notes.get(it.id)||'')+'</textarea>'
