@@ -18,7 +18,9 @@
   const muscatToday=()=>new Date(Date.now()+4*3600000).toISOString().slice(0,10);
   let day=null,data=null,brain=null,loading=false,openId=null,tab=null;try{tab=localStorage.getItem('crmDayTasksTab');}catch(_){}const picked=new Map(),notes=new Map(),meets=new Map();
   const ERR={note_required:'اكتبي ملخص الاتصال أول: وش قال ووش الخطوة الجاية (ما رد بس ما يحتاج)',not_your_task:'هذي المهمة مب لك',result_required:'لازم تختار وش صار أول',day_task_not_found:'المهمة ما عادت موجودة',not_authorized:'ما عندك صلاحية',meet_details_required:'اختاري وين الموعد (المكتب ولا عند العقار) ومتى (اليوم والساعة)'};
-  const errText=e=>{const raw=String(e&&(e.message||e.error)||e||'');for(const k of Object.keys(ERR))if(raw.includes(k))return ERR[k];return 'ما انحفظ: '+raw;};
+  // BUG-088 (21 Dec): a DB timeout / dropped request reached Maram as raw English or a button stuck on «جاري الحفظ»; say it plainly
+  const SLOW='النظام بطيء الحين وما انحفظت، ملاحظتك محفوظة عندك، اضغطي ✅ خلصت مرة ثانية بعد دقيقة';
+  const errText=e=>{const raw=String(e&&(e.message||e.error)||e||'');for(const k of Object.keys(ERR))if(raw.includes(k))return ERR[k];if(/statement timeout|57014|AbortError|aborted|Failed to fetch|NetworkError|timeout/i.test(raw+' '+String(e&&e.code||'')+' '+String(e&&e.name||'')))return SLOW;return 'ما انحفظ: '+raw;};
 
   const digits=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===8)d='968'+d;return d;};
   const telLink=p=>{const d=digits(p);return d?'tel:+'+d:'';};
@@ -276,7 +278,11 @@
     if(role()!=='owner'&&it0&&['call','owner','booking','visit'].includes(it0.kind)&&k!=='no_answer'&&String(notes.get(id)||'').replace(/[^\u0621-\u064Aa-zA-Z0-9\u0660-\u0669]/g,'').length<5){toast(ERR.note_required,'error');const ta=document.getElementById('dtN-'+id);if(ta)ta.focus();return;}
     const btn=document.querySelector('.dt-done-btn[data-id="'+id+'"]');if(btn){btn.disabled=true;btn.textContent='جاري الحفظ…';}
     try{
-      const r=await supa.rpc('crm_day_task_done',{p_id:id,p_result:k,p_note:notes.get(id)||null,p_place:meet?(meets.get(id)||{}).place:null,p_when:meet?meetWhen(id):null});if(r.error)throw r.error;
+      // BUG-088: never leave the button on «جاري الحفظ» for ever: give up after 25 s (the server stops at 8 s) and say so
+      const ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),25000):null;
+      let q=supa.rpc('crm_day_task_done',{p_id:id,p_result:k,p_note:notes.get(id)||null,p_place:meet?(meets.get(id)||{}).place:null,p_when:meet?meetWhen(id):null});
+      if(ac&&q&&typeof q.abortSignal==='function')q=q.abortSignal(ac.signal);
+      let r;try{r=await q;}finally{if(tm)clearTimeout(tm);}if(r.error)throw r.error;
       // 11 Dec (Ahmed: «جاري الحفظ» got slower after the first saves): the row is shown done at once from the server's
       // answer; the full list (150+ rows on a busy day) refreshes in the background instead of holding the button
       if(it0){it0.status='done';it0.result_key=k;it0.result_label=(r.data&&r.data.label)||it0.result_label;it0.result_note=notes.get(id)||null;it0.done_at=new Date().toISOString();}
