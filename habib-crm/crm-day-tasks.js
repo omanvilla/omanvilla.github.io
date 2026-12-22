@@ -16,7 +16,7 @@
   const allowed=()=>['owner','manager','agent'].includes(role());
   const isBoss=()=>['owner','manager'].includes(role());
   const muscatToday=()=>new Date(Date.now()+4*3600000).toISOString().slice(0,10);
-  let day=null,data=null,brain=null,loading=false,openId=null,tab=null;try{tab=localStorage.getItem('crmDayTasksTab');}catch(_){}const picked=new Map(),notes=new Map(),meets=new Map();
+  let day=null,data=null,brain=null,loading=false,openId=null,tab=null;try{tab=localStorage.getItem('crmDayTasksTab');}catch(_){}const picked=new Map(),notes=new Map(),meets=new Map(),saving=new Map();
   const ERR={note_required:'اكتبي ملخص الاتصال أول: وش قال ووش الخطوة الجاية (ما رد بس ما يحتاج)',not_your_task:'هذي المهمة مب لك',result_required:'لازم تختار وش صار أول',day_task_not_found:'المهمة ما عادت موجودة',not_authorized:'ما عندك صلاحية',meet_details_required:'اختاري وين الموعد (المكتب ولا عند العقار) ومتى (اليوم والساعة)'};
   // BUG-088 (21 Dec): a DB timeout / dropped request reached Maram as raw English or a button stuck on «جاري الحفظ»; say it plainly
   const SLOW='النظام بطيء الحين وما انحفظت، ملاحظتك محفوظة عندك، اضغطي ✅ خلصت مرة ثانية بعد دقيقة';
@@ -163,7 +163,7 @@
         +(sel&&needMeet(it,sel)?meetBox(it):'')
         +'<label class="dt-lab" for="dtN-'+esc(it.id)+'">📝 ملاحظة (وش قال بالضبط)</label>'
         +'<textarea id="dtN-'+esc(it.id)+'" class="fta dt-note" rows="2" dir="auto" data-id="'+esc(it.id)+'">'+esc(notes.get(it.id)||'')+'</textarea>'
-        +'<button type="button" class="btn-primary dt-done-btn" data-dt="done" data-id="'+esc(it.id)+'"'+(ready?'':' disabled')+'>✅ خلصت</button>'
+        +'<button type="button" class="btn-primary dt-done-btn" data-dt="done" data-id="'+esc(it.id)+'"'+(ready&&!saving.has(it.id)?'':' disabled')+'>'+(saving.get(it.id)||'✅ خلصت')+'</button>'
         +(ready?'':'<small class="dt-why">🔒 '+(!sel?G(it,'اختار وش صار من فوق، أو اكتب ملاحظة وحدها وبيشتغل الزر','اختاري وش صار من فوق، أو اكتبي ملاحظة وحدها (5 حروف أو أكثر) وبيشتغل الزر'):G(it,'الزر يشتغل بعد ما تختار وين ومتى الموعد','الزر يشتغل بعد ما تختارين وين ومتى الموعد'))+'</small>')
         +(sel&&needMeet(it,sel)?'<small class="dt-hint">'+(isBoss()?'🔥 يوصلك واتساب بعد 3 إلى 5 دقايق فيه وين ومتى.':'🔥 أحمد يوصله واتساب بعد 3 إلى 5 دقايق فيه وين ومتى. لو ضغطتي بالغلط رجّعيها «باقي» بسرعة، وما يوصله شي.')+'</small>':'')+'</div>';
     }
@@ -270,26 +270,42 @@
     }catch(e){if(body&&!quiet)body.innerHTML='<div class="dt-empty dt-err">تعذر تحميل المهام: '+esc(e.message||e)+'</div>';}
     finally{loading=false;}
   }
+  const doneBtn=id=>document.querySelector('.dt-done-btn[data-id="'+id+'"]');
+  // BUG-092: the save can take ~40 s with its retries; the label lives in «saving» so a re-render keeps the button locked
+  const busy=(id,label)=>{saving.set(id,label);const b=doneBtn(id);if(b){b.disabled=true;b.textContent=label;}};
   async function done(id){
+    if(saving.has(id))return;
     let k=picked.get(id);if(!k){if(noteOk(id))k='note';else{toast(isBoss()?'اختار وش صار، أو اكتب ملاحظة':'اختاري وش صار، أو اكتبي ملاحظة (5 حروف أو أكثر)','error');return;}}
     const it0=(data&&data.items||[]).find(i=>i.id===id),meet=it0&&needMeet(it0,k);
     if(meet&&!meetReady(id)){toast(isBoss()?'اختار وين ومتى الموعد':'اختاري وين ومتى الموعد','error');return;}
     // SQL256 / rulebook 6.21: a call needs a short summary before it closes (except «ما رد»); Ahmed is not blocked
     if(role()!=='owner'&&it0&&['call','owner','booking','visit'].includes(it0.kind)&&k!=='no_answer'&&String(notes.get(id)||'').replace(/[^\u0621-\u064Aa-zA-Z0-9\u0660-\u0669]/g,'').length<5){toast(ERR.note_required,'error');const ta=document.getElementById('dtN-'+id);if(ta)ta.focus();return;}
-    const btn=document.querySelector('.dt-done-btn[data-id="'+id+'"]');if(btn){btn.disabled=true;btn.textContent='جاري الحفظ…';}
+    busy(id,'جاري الحفظ…');
+    // one save = one answer: what she had when she pressed, for every retry
+    const note=notes.get(id)||null,args={p_id:id,p_result:k,p_note:note,p_place:meet?(meets.get(id)||{}).place:null,p_when:meet?meetWhen(id):null};
     try{
       // BUG-088: never leave the button on «جاري الحفظ» for ever: give up after 25 s (the server stops at 8 s) and say so
-      const ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),25000):null;
-      let q=supa.rpc('crm_day_task_done',{p_id:id,p_result:k,p_note:notes.get(id)||null,p_place:meet?(meets.get(id)||{}).place:null,p_when:meet?meetWhen(id):null});
-      if(ac&&q&&typeof q.abortSignal==='function')q=q.abortSignal(ac.signal);
-      let r;try{r=await q;}finally{if(tm)clearTimeout(tm);}if(r.error)throw r.error;
+      const save=async()=>{
+        const ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),25000):null;
+        let q=supa.rpc('crm_day_task_done',args);
+        if(ac&&q&&typeof q.abortSignal==='function')q=q.abortSignal(ac.signal);
+        try{return await q;}finally{if(tm)clearTimeout(tm);}
+      };
+      // BUG-092: a statement timeout (57014) is rolled back whole, so saving again is safe: retry by itself twice before asking her to
+      let r=await save();
+      for(const wait of [4000,10000]){
+        if(!r.error||!(r.error.code==='57014'||/statement timeout/i.test(r.error.message||'')))break;
+        busy(id,'النظام بطيء، أحاول مرة ثانية…');
+        await new Promise(ok=>setTimeout(ok,wait));r=await save();
+      }
+      if(r.error)throw r.error;
       // 11 Dec (Ahmed: «جاري الحفظ» got slower after the first saves): the row is shown done at once from the server's
       // answer; the full list (150+ rows on a busy day) refreshes in the background instead of holding the button
-      if(it0){it0.status='done';it0.result_key=k;it0.result_label=(r.data&&r.data.label)||it0.result_label;it0.result_note=notes.get(id)||null;it0.done_at=new Date().toISOString();}
-      picked.delete(id);notes.delete(id);meets.delete(id);openId=null;
+      if(it0){it0.status='done';it0.result_key=k;it0.result_label=(r.data&&r.data.label)||it0.result_label;it0.result_note=note;it0.done_at=new Date().toISOString();}
+      saving.delete(id);picked.delete(id);notes.delete(id);meets.delete(id);if(openId===id)openId=null;
       toast(r.data&&r.data.alert_in_minutes?(isBoss()?'انحفظت 📅 ويوصلك الموعد بعد دقايق':'انحفظت 📅 وأحمد يوصله الموعد بعد 3 إلى 5 دقايق'):'انحفظت ✅','success');
       render();homeTile();setTimeout(()=>load(true),400);
-    }catch(e){toast(errText(e),'error');if(btn){btn.disabled=false;btn.textContent='✅ خلصت';}}
+    }catch(e){saving.delete(id);toast(errText(e),'error');const btn=doneBtn(id);if(btn){btn.disabled=false;btn.textContent='✅ خلصت';}}
   }
   // SQL175: the clock starts at her first real action on her own task (call, WhatsApp, copy, picking a result), not when she reads it
   async function start(id){
